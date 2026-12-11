@@ -53,11 +53,14 @@ if [[ -f "$CHANGELOG" ]]; then
   write_entry >> "$CHANGELOG"
 else
   {
-    printf '# Changelog\n\n'
-    printf 'Registro de mantenimiento del sitio. Cada entrada la genera\n'
-    printf '\`scripts/heartbeat.sh\` desde el workflow de deploy: GitHub desactiva los\n'
-    printf 'workflows con \`schedule\` tras 60 días sin actividad en el repositorio, y este\n'
-    printf 'commit reinicia ese contador.\n'
+    cat <<'EOF'
+# Changelog
+
+Registro de mantenimiento del sitio. Cada entrada la genera
+`scripts/heartbeat.sh` desde el workflow de deploy: GitHub desactiva los
+workflows con `schedule` tras 60 días sin actividad en el repositorio, y este
+commit reinicia ese contador.
+EOF
     write_entry
   } > "$CHANGELOG"
 fi
@@ -71,5 +74,5 @@ fi
 git -c user.name="ipen-rln heartbeat" \
     -c user.email="heartbeat@users.noreply.github.com" \
     commit -m "chore: heartbeat de mantenimiento ${TODAY}"
-git push origin HEAD
+git push origin "HEAD:${BRANCH:-main}"
 echo "OK: heartbeat ${TODAY} pusheado"

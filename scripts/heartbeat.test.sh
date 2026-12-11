@@ -98,6 +98,24 @@ check "t6 exit 0" "$rc" "0"
 check "t6 una sola entrada" "$(count_entries "$TMP/t6/work/CHANGELOG.md")" "1"
 check "t6 sin commit nuevo" "$(count_remote_commits "$TMP/t6")" "2"
 
+# t7: el encabezado generado no trae backslashes escapados
+setup_repo "$TMP/t7"
+run_hb "$TMP/t7/work" MAX_AGE_DAYS=25 >/dev/null
+check "t7 encabezado sin backslash" \
+  "$(grep -c '\\`' "$TMP/t7/work/CHANGELOG.md")" "0"
+check "t7 referencia al script" \
+  "$(grep -c '^`scripts/heartbeat.sh`' "$TMP/t7/work/CHANGELOG.md")" "1"
+
+# t8: empuja desde detached HEAD (así checkoutea Actions en schedule/dispatch)
+setup_repo "$TMP/t8"
+run_hb "$TMP/t8/work" MAX_AGE_DAYS=25 >/dev/null
+git -C "$TMP/t8/work" checkout -q --detach
+rc="$(run_hb "$TMP/t8/work" MAX_AGE_DAYS=0)"
+check "t8 exit 0 en detached HEAD" "$rc" "0"
+check "t8 commit llega al remoto" "$(count_remote_commits "$TMP/t8")" "3"
+check "t8 main del remoto == HEAD local" \
+  "$(git -C "$TMP/t8/remote.git" rev-parse main)" "$(git -C "$TMP/t8/work" rev-parse HEAD)"
+
 echo
 echo "resultado: ${PASS} ok, ${FAIL} fail"
 [[ "$FAIL" -eq 0 ]]
