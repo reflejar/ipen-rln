@@ -14,7 +14,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   getStoryblokApi,
-  ISbStoriesParams,
   ISbStory,
   ISbStoryParams,
   renderRichText,
@@ -24,14 +23,15 @@ import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import Content from "@/components/articulos/Content";
 import ContentStoryblok from "@/components/articulos/Contentstoryblok";
+import { fetchPublishedStories } from "@/lib/storyblok";
 
 export async function generateStaticParams() {
-  const articles = await fetchData();
-  if (!articles?.data?.stories?.length) {
+  const articles = await fetchPublishedStories();
+  if (!articles.length) {
     return [{ slug: "notFound" }];
   }
 
-  return articles.data.stories.map((story: any) => ({
+  return articles.map((story) => ({
     slug: story.slug,
   }));
 }
@@ -152,17 +152,6 @@ const fetchArticleBySlug = async (slug: string): Promise<ISbStory> => {
 
   if (!article) notFound();
   return article;
-};
-
-const fetchData = async () => {
-  const storyblokApi = getStoryblokApi();
-
-  let sbParams: ISbStoriesParams = {
-    version: "published",
-    excluding_fields: "body,_editable,_uid",
-    sort_by: "created_at:desc",
-  };
-  return await storyblokApi.get(`cdn/stories`, sbParams);
 };
 
 const formatDate = (date: string) => format(new Date(date), "dd/MM/yyyy");

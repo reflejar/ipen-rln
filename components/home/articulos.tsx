@@ -1,4 +1,4 @@
-import { getStoryblokApi, ISbStoriesParams } from "@storyblok/react/rsc";
+import { fetchPublishedStories } from "@/lib/storyblok";
 
 import {
   Carousel,
@@ -11,9 +11,9 @@ import CardArticle from "../articulos/CardArticle";
 import { Button } from "../ui/button";
 
 export default async function Articulos() {
-  const data = await fetchData();
+  const stories = await fetchPublishedStories();
 
-  if (data?.data?.stories?.length)
+  if (stories.length)
     return (
       <section className="bg-[url('/img/bg-articulos-home.png')] bg-cover bg-center">
         {/* Background Geometric Shapes */}
@@ -33,7 +33,7 @@ export default async function Articulos() {
               className="w-full md:w-9/12 mx-auto cursor-grab active:cursor-grabbing"
             >
               <CarouselContent className="-mt-1 h-[500px]">
-                {data.data.stories.map((article: any, idx: any) => (
+                {stories.map((article, idx) => (
                   <CarouselItem
                     key={idx}
                     className=" basis-10/12 md:basis-1/3 flex items-center"
@@ -53,14 +53,3 @@ export default async function Articulos() {
       </section>
     );
 }
-
-const fetchData = async () => {
-  const storyblokApi = getStoryblokApi();
-
-  let sbParams: ISbStoriesParams = {
-    version: "published",
-    excluding_fields: "body,_editable,_uid",
-    sort_by: "created_at:desc",
-  };
-  return await storyblokApi.get(`cdn/stories`, sbParams);
-};
