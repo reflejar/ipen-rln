@@ -32,6 +32,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Registra actividad en el repo para que GitHub no desactive el cron de 12 h.
+  # No dispara otro workflow (un push con GITHUB_TOKEN no lo hace) y no hace falta:
+  # este mismo run ya reconstruye el sitio.
+  keepalive:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Heartbeat en CHANGELOG.md
+        run: bash scripts/heartbeat.sh
+
   # Build job
   build:
     runs-on: ubuntu-latest
